@@ -7,18 +7,22 @@ export function EventsPreview() {
     <section id="events" className="bg-warm-white py-24">
       <Container>
         <SectionHeader
-          eyebrow="События"
+          eyebrow="События и новости"
           title="Повестка для производственных компаний"
           description="Регулярные встречи помогают резидентам находить партнеров, заказчиков и практические решения."
         />
-        <div className="mt-12 divide-y divide-border-soft border-y border-border-soft">
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {events.map((event) => (
-            <article key={event.title} className="grid gap-5 py-7 md:grid-cols-[180px_1fr]">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-red">{event.date}</p>
-              <div>
-                <h3 className="text-2xl font-semibold text-graphite">{event.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-muted-text">{event.description}</p>
+            <article key={event.title} className="flex min-h-[320px] flex-col rounded-lg border border-border-soft bg-white p-7 transition-all hover:-translate-y-1 hover:border-brand-red">
+              <div className="flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.1em]">
+                <p className="text-brand-red">{event.date}</p>
+                <p className="text-muted-text">{event.category}</p>
               </div>
+              <h3 className="mt-10 text-2xl font-semibold leading-tight text-graphite">{event.title}</h3>
+              <p className="mt-4 flex-1 text-sm leading-6 text-muted-text">{event.description}</p>
+              <a className="mt-8 text-sm font-semibold uppercase tracking-[0.1em] text-brand-red" href="#contact">
+                Читать
+              </a>
             </article>
           ))}
         </div>

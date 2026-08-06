@@ -8,18 +8,20 @@ import { Partners } from "@/components/sections/Partners";
 import { ResidentsPreview } from "@/components/sections/ResidentsPreview";
 import { SpacesPreview } from "@/components/sections/SpacesPreview";
 import { Stats } from "@/components/sections/Stats";
+import { WorkProcess } from "@/components/sections/WorkProcess";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <Stats />
+      <Partners />
       <Infrastructure />
       <SpacesPreview />
+      <WorkProcess />
       <ResidentsPreview />
       <CongressHallPreview />
       <EventsPreview />
-      <Partners />
       <FinalCta />
       <Contact />
     </>

@@ -6,9 +6,9 @@ import { Header } from "@/components/layout/Header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "УК ТЕХНОПАРК | Промышленная платформа в Саратове",
+  title: "УК ТЕХНОПАРК | Промышленная площадка в Саратове",
   description:
-    "УК ТЕХНОПАРК в Саратове: производственные площади, инженерная инфраструктура, конгресс-холл и деловая среда для компаний.",
+    "УК ТЕХНОПАРК в Саратове: производственные помещения, инженерная инфраструктура, конгресс-холл и деловая среда для B2B-компаний.",
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className="h-full antialiased">
+    <html lang="ru" className="h-full scroll-smooth antialiased">
       <body className="flex min-h-full flex-col">
         <Header />
         <main className="flex-1">{children}</main>

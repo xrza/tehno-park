@@ -13,7 +13,7 @@ export function SectionHeader({ eyebrow, title, description, light = false }: Se
           {eyebrow}
         </p>
       ) : null}
-      <h2 className={light ? "mt-4 text-3xl font-semibold leading-tight text-warm-white md:text-5xl" : "mt-4 text-3xl font-semibold leading-tight text-graphite md:text-5xl"}>
+      <h2 className={light ? "mt-4 text-4xl font-semibold leading-tight text-warm-white md:text-6xl" : "mt-4 text-4xl font-semibold leading-tight text-graphite md:text-6xl"}>
         {title}
       </h2>
       {description ? (
