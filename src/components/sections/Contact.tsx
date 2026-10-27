@@ -1,38 +1,105 @@
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { FadeUp } from "@/components/motion/Reveal";
+import { ContactForm } from "@/components/ui/ContactForm";
+import { LocationMap } from "@/components/ui/LocationMap";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { site } from "@/data/site";
 import { SectionHeader } from "./SectionHeader";
 
-export function Contact() {
+type ContactProps = {
+  index?: string;
+  defaultTopic?: string;
+  defaultMessage?: string;
+  /** Показать карту с меткой здания под формой. */
+  showMap?: boolean;
+};
+
+/** Блок «форма + все контакты». Используется на главной, на странице контактов и в карточках. */
+export function Contact({ index, defaultTopic, defaultMessage, showMap = false }: ContactProps) {
   return (
-    <section id="contact" className="bg-warm-white py-24">
-      <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeader
-          eyebrow="Контакты"
-          title="Расскажите о задаче размещения"
-          description="Команда УК ТЕХНОПАРК уточнит требования к площадке, инженерным мощностям и срокам запуска."
-        />
-        <form className="grid gap-5 border border-border-soft bg-surface p-6 sm:p-8">
-          <div className="grid gap-5 md:grid-cols-2">
-            <label className="grid gap-2 text-sm font-semibold text-graphite">
-              Имя
-              <input className="h-12 border border-border-soft bg-warm-white px-4 font-normal outline-none focus:border-brand-red" name="name" placeholder="Ваше имя" />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold text-graphite">
-              Телефон
-              <input className="h-12 border border-border-soft bg-warm-white px-4 font-normal outline-none focus:border-brand-red" name="phone" placeholder="+7" />
-            </label>
+    <section id="form" className="relative isolate overflow-hidden py-24 md:py-32">
+      <div className="bg-blueprint absolute inset-0 -z-10" aria-hidden="true" />
+      <Container className="grid gap-14 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-5">
+          <SectionHeader
+            index={index}
+            eyebrow="Связаться"
+            title={
+              <>
+                Подберём помещение <mark>под вашу задачу</mark>
+              </>
+            }
+            description="Оставьте заявку или свяжитесь удобным способом — покажем помещения и рассчитаем условия."
+          />
+          <ContactDetails className="mt-12" />
+        </div>
+
+        <FadeUp delay={0.1} className="lg:col-span-7">
+          <div className="rounded-lg border bg-graphite p-6 md:p-10">
+            <ContactForm defaultTopic={defaultTopic} defaultMessage={defaultMessage} />
           </div>
-          <label className="grid gap-2 text-sm font-semibold text-graphite">
-            Компания
-            <input className="h-12 border border-border-soft bg-warm-white px-4 font-normal outline-none focus:border-brand-red" name="company" placeholder="Название компании" />
-          </label>
-          <label className="grid gap-2 text-sm font-semibold text-graphite">
-            Задача
-            <textarea className="min-h-32 resize-y border border-border-soft bg-warm-white px-4 py-3 font-normal outline-none focus:border-brand-red" name="message" placeholder="Площадь, мощности, сроки, особенности производства" />
-          </label>
-          <Button type="submit">Отправить заявку</Button>
-        </form>
+        </FadeUp>
+        {showMap ? (
+          <FadeUp className="lg:col-span-12">
+            <LocationMap />
+          </FadeUp>
+        ) : null}
       </Container>
     </section>
+  );
+}
+
+export function ContactDetails({ className }: { className?: string }) {
+  const rows = [
+    {
+      icon: Phone,
+      label: "Телефон",
+      content: (
+        <>
+          <a href={site.phoneHref} className="block font-mono hover:text-brand">
+            {site.phone}
+          </a>
+        </>
+      ),
+    },
+    {
+      icon: Mail,
+      label: "E-mail",
+      content: (
+        <a href={`mailto:${site.email}`} className="break-all hover:text-brand">
+          {site.email}
+        </a>
+      ),
+    },
+    { icon: MapPin, label: "Адрес", content: site.address },
+    {
+      icon: Clock,
+      label: "Режим работы",
+      content: site.hours.map((row) => (
+        <span key={row.days} className="block">
+          <span className="text-steel">{row.days}:</span> <span className="font-mono">{row.time}</span>
+        </span>
+      )),
+    },
+  ];
+
+  return (
+    <FadeUp className={className}>
+      <ul className="grid gap-px overflow-hidden rounded-lg border bg-line">
+        {rows.map(({ icon: Icon, label, content }) => (
+          <li key={label} className="flex gap-4 bg-graphite-deep p-5">
+            <Icon className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={1.5} />
+            <div>
+              <p className="type-eyebrow text-steel">{label}</p>
+              <div className="mt-2">{content}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="type-eyebrow mt-8 text-steel">Мы в соцсетях</p>
+      <SocialLinks className="mt-4" />
+    </FadeUp>
   );
 }

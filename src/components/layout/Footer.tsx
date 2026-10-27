@@ -1,21 +1,77 @@
+import Link from "next/link";
+
 import { Container } from "@/components/layout/Container";
+import { Logo } from "@/components/layout/Header";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import { navItems, site } from "@/data/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-graphite/20 bg-graphite py-12 text-warm-white">
-      <Container className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em]">УК ТЕХНОПАРК</p>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-warm-white/70">
-            Платформа для производственных компаний: инфраструктура, помещения,
-            деловая среда и сервисы развития в Саратове.
-          </p>
+    <footer className="relative overflow-hidden border-t bg-graphite pt-20 md:pt-24">
+      <div className="bg-hazard absolute inset-x-0 top-0 h-1.5 opacity-80" aria-hidden="true" />
+      <Container>
+        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-4">
+            <Logo />
+            <p className="mt-6 max-w-sm leading-relaxed text-steel">{site.tagline}.</p>
+            <SocialLinks className="mt-8" />
+          </div>
+
+          <nav className="md:col-span-2 md:col-start-6" aria-label="Навигация в подвале">
+            <p className="type-eyebrow text-steel">Разделы</p>
+            <ul className="mt-5 grid gap-3">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-foreground/80 transition-colors duration-300 hover:text-brand">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="md:col-span-3">
+            <p className="type-eyebrow text-steel">Контакты</p>
+            <ul className="mt-5 grid gap-3 text-foreground/80">
+              <li>
+                <a href={site.phoneHref} className="font-mono transition-colors hover:text-brand">
+                  {site.phone}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`} className="break-all transition-colors hover:text-brand">
+                  {site.email}
+                </a>
+              </li>
+              <li>{site.address}</li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="type-eyebrow text-steel">Режим работы</p>
+            <ul className="mt-5 grid gap-3 text-foreground/80">
+              {site.hours.map((row) => (
+                <li key={row.days}>
+                  <span className="block text-sm text-steel">{row.days}</span>
+                  <span className="font-mono">{row.time}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="text-sm text-warm-white/70 md:text-right">
-          <p>Саратов, территория технопарка</p>
-          <p className="mt-2">© 2026 УК ТЕХНОПАРК</p>
+
+        <div className="mt-20 flex flex-col justify-between gap-2 border-t py-6 text-sm text-steel sm:flex-row">
+          <span>© 2026 УК Технопарк</span>
+          <span>Политика конфиденциальности</span>
         </div>
       </Container>
+
+      <p
+        aria-hidden="true"
+        className="mb-[-0.2em] text-center text-[17vw] leading-[0.8] font-semibold tracking-[-0.05em] text-white/[0.035] uppercase select-none"
+      >
+        Технопарк
+      </p>
     </footer>
   );
 }
