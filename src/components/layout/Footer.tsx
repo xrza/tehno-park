@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { Logo } from "@/components/layout/Header";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { navItems, site } from "@/data/site";
+import { legal, navItems, site } from "@/data/site";
 
 export function Footer() {
   return (
@@ -61,8 +61,22 @@ export function Footer() {
         </div>
 
         <div className="mt-20 flex flex-col justify-between gap-2 border-t py-6 text-sm text-steel sm:flex-row">
-          <span>© 2026 УК Технопарк</span>
-          <span>Политика конфиденциальности</span>
+          <span>
+            © 2026 {legal.operator}
+            <br />
+            ИНН {legal.inn} · ОГРН {legal.ogrn}
+          </span>
+          <span className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/privacy" className="transition-colors hover:text-brand">
+              Политика конфиденциальности
+            </Link>
+            <Link href="/consent" className="transition-colors hover:text-brand">
+              Согласие на обработку данных
+            </Link>
+            <Link href="/cookies" className="transition-colors hover:text-brand">
+              Cookie
+            </Link>
+          </span>
         </div>
       </Container>
 

@@ -15,13 +15,24 @@ export const site = {
   coords: { lat: 51.56592, lon: 46.03092 },
 };
 
-export type SocialKey = "telegram" | "vk" | "max" | "instagram";
+/** Реквизиты оператора персональных данных — для документов и подвала. */
+export const legal = {
+  operator: "ООО «Управляющая компания „Технопарк промышленного развития“»",
+  inn: "6452157777",
+  ogrn: "1266400003451",
+  address: "г. Саратов, ул. Осипова, д. 1, корп. 2",
+  email: "saratovtehnopark@gmail.com",
+  // Когда появится домен — заменить на него, например «tehnopark-saratov.ru»
+  domain: "УК Технопарк",
+  updated: "27 октября 2026 г.",
+};
+
+export type SocialKey = "telegram" | "vk" | "max";
 
 export const socials: { key: SocialKey; label: string; handle: string; href: string }[] = [
-  { key: "telegram", label: "Telegram", handle: "@technopark", href: "https://t.me/" },
-  { key: "vk", label: "ВКонтакте", handle: "vk.com/technopark", href: "https://vk.com/" },
-  { key: "max", label: "MAX", handle: "+7 917 307-21-91", href: "https://max.ru/" },
-  { key: "instagram", label: "Instagram", handle: "@technopark", href: "https://instagram.com/" },
+  { key: "telegram", label: "Telegram", handle: "@tehnoparksaratov", href: "https://t.me/tehnoparksaratov" },
+  { key: "vk", label: "ВКонтакте", handle: "vk.ru/club242282743", href: "https://vk.ru/club242282743" },
+  { key: "max", label: "MAX", handle: "Канал в MAX", href: "https://max.ru/join/QedhznA6ssYQT6aOH-puIGT-7i3pNgF8n6u_ax8XiZ8" },
 ];
 
 /** Темы заявки в форме обратной связи. */

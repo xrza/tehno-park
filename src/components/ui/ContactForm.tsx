@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 
 import { sendContactRequest, type ContactState } from "@/app/actions/contact";
@@ -41,6 +43,7 @@ type ContactFormProps = {
 
 export function ContactForm({ defaultTopic = "office", defaultMessage, className }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(sendContactRequest, initialState);
+  const pathname = usePathname();
   const values = state.values ?? {};
   const topic = values.topic || defaultTopic;
 
@@ -60,6 +63,14 @@ export function ContactForm({ defaultTopic = "office", defaultMessage, className
 
   return (
     <form action={formAction} noValidate className={cn("grid gap-6", className)}>
+      <input type="hidden" name="page" value={pathname} />
+      {/* Поле-ловушка для спам-ботов: скрыто от людей и от экранных дикторов */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Сайт
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <fieldset className="grid gap-3">
         <legend className="type-eyebrow mb-3 text-xs text-steel">Что вас интересует</legend>
         <div className="flex flex-wrap gap-2">
@@ -126,8 +137,22 @@ export function ContactForm({ defaultTopic = "office", defaultMessage, className
 
       <div className="grid gap-2">
         <label className="flex cursor-pointer items-start gap-3 text-sm text-steel">
-          <input type="checkbox" name="consent" defaultChecked className="mt-0.5 size-4 accent-[var(--brand)]" />
-          Согласен на обработку персональных данных
+          <input
+            type="checkbox"
+            name="consent"
+            defaultChecked={values.consent === "on"}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
+          />
+          <span>
+            Даю{" "}
+            <Link href="/consent" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+              согласие на обработку персональных данных
+            </Link>{" "}
+            и принимаю{" "}
+            <Link href="/privacy" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+              политику конфиденциальности
+            </Link>
+          </span>
         </label>
         {state.errors?.consent ? <p className="text-sm text-brand">{state.errors.consent}</p> : null}
       </div>
