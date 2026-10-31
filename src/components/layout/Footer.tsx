@@ -82,7 +82,7 @@ export function Footer() {
 
       <p
         aria-hidden="true"
-        className="mb-[-0.2em] text-center text-[17vw] leading-[0.8] font-semibold tracking-[-0.05em] text-white/[0.035] uppercase select-none"
+        className="mb-[-0.2em] text-center text-[17vw] leading-[0.8] font-semibold tracking-[-0.05em] text-white/[0.035] uppercase select-none pointer-events-none"
       >
         Технопарк
       </p>
