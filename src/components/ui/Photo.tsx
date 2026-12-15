@@ -27,6 +27,7 @@ export function Photo({ src, alt, className, sizes = "100vw", priority, shade, z
         sizes={sizes}
         priority={priority}
         quality={90}
+        unoptimized={src.startsWith("/api/uploads/")}
         className={cn(
           "object-cover",
           zoomOnHover && "transition-transform duration-700 ease-soft group-hover:scale-[1.04]",

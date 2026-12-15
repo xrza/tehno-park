@@ -7,6 +7,8 @@ import { ServicesPreview } from "@/components/sections/ServicesPreview";
 import { SpacesPreview } from "@/components/sections/SpacesPreview";
 import { Stats } from "@/components/sections/Stats";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <>

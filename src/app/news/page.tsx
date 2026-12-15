@@ -4,7 +4,9 @@ import { Container } from "@/components/layout/Container";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { PageHero } from "@/components/sections/PageHero";
 import { NewsCard } from "@/components/ui/NewsCard";
-import { news } from "@/data/news";
+import { listNews } from "@/lib/repository";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Новости",
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function NewsPage() {
-  const [featured, ...rest] = news;
+  const items = listNews({ onlyPublished: true });
+  const [featured, ...rest] = items;
 
   return (
     <>
@@ -29,16 +32,22 @@ export default function NewsPage() {
 
       <section className="py-12 md:py-20">
         <Container>
-          <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <StaggerItem as="article" className="md:col-span-2 lg:col-span-3">
-              <NewsCard item={featured} featured />
-            </StaggerItem>
-            {rest.map((item) => (
-              <StaggerItem key={item.slug} as="article">
-                <NewsCard item={item} />
+          {featured ? (
+            <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <StaggerItem as="article" className="md:col-span-2 lg:col-span-3">
+                <NewsCard item={featured} featured />
               </StaggerItem>
-            ))}
-          </Stagger>
+              {rest.map((item) => (
+                <StaggerItem key={item.slug} as="article">
+                  <NewsCard item={item} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          ) : (
+            <p className="rounded-lg border border-dashed border-line-strong p-12 text-center text-steel">
+              Новостей пока нет — загляните чуть позже.
+            </p>
+          )}
         </Container>
       </section>
     </>

@@ -9,23 +9,24 @@ import { Eyebrow } from "@/components/sections/SectionHeader";
 import { NewsCard } from "@/components/ui/NewsCard";
 import { Photo } from "@/components/ui/Photo";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { formatDate, getNews, news } from "@/data/news";
+import { formatDate } from "@/data/news";
+import { getNewsBySlug, listNews } from "@/lib/repository";
 
-export function generateStaticParams() {
-  return news.map((item) => ({ slug: item.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/news/[slug]">): Promise<Metadata> {
-  const item = getNews((await params).slug);
+  const item = getNewsBySlug((await params).slug, true);
   if (!item) return {};
   return { title: item.title, description: item.excerpt };
 }
 
 export default async function NewsArticlePage({ params }: PageProps<"/news/[slug]">) {
-  const item = getNews((await params).slug);
+  const item = getNewsBySlug((await params).slug, true);
   if (!item) notFound();
 
-  const more = news.filter((other) => other.slug !== item.slug).slice(0, 3);
+  const more = listNews({ onlyPublished: true })
+    .filter((other) => other.slug !== item.slug)
+    .slice(0, 3);
 
   return (
     <>

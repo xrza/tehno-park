@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { Container } from "@/components/layout/Container";
 import { SpaceCard } from "@/components/ui/SpaceCard";
-import { floors, spaces, spaceTypes, type SpaceType } from "@/data/spaces";
+import { floors, spaceTypes, type Space, type SpaceType } from "@/data/spaces";
 import { cn } from "@/lib/utils";
 
 type Filters = { type: SpaceType | "all"; floor: number | "all"; onlyFree: boolean };
@@ -26,7 +26,15 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-export function SpacesCatalog({ initialType, initialFloor }: { initialType?: string; initialFloor?: string }) {
+export function SpacesCatalog({
+  spaces,
+  initialType,
+  initialFloor,
+}: {
+  spaces: Space[];
+  initialType?: string;
+  initialFloor?: string;
+}) {
   const [filters, setFilters] = useState<Filters>({
     type: initialType && initialType in spaceTypes ? (initialType as SpaceType) : "all",
     floor: initialFloor && floors.some((f) => String(f.number) === initialFloor) ? Number(initialFloor) : "all",
@@ -52,7 +60,7 @@ export function SpacesCatalog({ initialType, initialFloor }: { initialType?: str
           (filters.floor === "all" || space.floor === filters.floor) &&
           (!filters.onlyFree || space.available),
       ),
-    [filters],
+    [filters, spaces],
   );
 
   return (

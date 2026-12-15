@@ -4,10 +4,13 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { NewsCard } from "@/components/ui/NewsCard";
-import { news } from "@/data/news";
+import { listNews } from "@/lib/repository";
 import { SectionHeader } from "./SectionHeader";
 
 export function NewsPreview() {
+  const items = listNews({ onlyPublished: true }).slice(0, 3);
+  if (items.length === 0) return null;
+
   return (
     <section className="border-t bg-graphite py-24 md:py-32">
       <Container>
@@ -34,7 +37,7 @@ export function NewsPreview() {
         </div>
 
         <Stagger className="mt-14 grid gap-4 md:mt-20 md:grid-cols-3">
-          {news.slice(0, 3).map((item) => (
+          {items.map((item) => (
             <StaggerItem key={item.slug} as="article">
               <NewsCard item={item} />
             </StaggerItem>

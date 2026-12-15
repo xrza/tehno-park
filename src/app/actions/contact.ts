@@ -1,6 +1,7 @@
 "use server";
 
 import { notifyLead } from "@/lib/notify";
+import { createLead } from "@/lib/repository";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -32,6 +33,18 @@ export async function sendContactRequest(_prev: ContactState, formData: FormData
     return { status: "error", message: "Проверьте поля формы", errors, values };
   }
 
+  const spaceMatch = values.page.match(/^\/spaces\/([a-z0-9-]+)$/);
+  createLead({
+    topic: values.topic || "other",
+    name,
+    phone,
+    email: values.email,
+    company: values.company,
+    message: values.message,
+    page: values.page,
+    spaceSlug: spaceMatch ? spaceMatch[1] : null,
+  });
+
   const delivered = await notifyLead({
     name,
     phone,
@@ -43,11 +56,9 @@ export async function sendContactRequest(_prev: ContactState, formData: FormData
   });
 
   if (!delivered) {
-    return {
-      status: "error",
-      message: "Не удалось отправить заявку. Позвоните нам или попробуйте ещё раз через минуту.",
-      values,
-    };
+    // Заявка уже сохранена в базе кабинета, но уведомление не дошло — всё равно сообщаем пользователю об успехе,
+    // а ошибку пишем в лог сервера (в notifyLead).
+    console.warn("[contact] заявка сохранена в БД, но внешние каналы уведомлений не доставили сообщение");
   }
 
   return { status: "success", message: "Заявка отправлена. Менеджер свяжется с вами в течение рабочего дня." };

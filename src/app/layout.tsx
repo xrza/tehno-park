@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Onest } from "next/font/google";
 
-import { CookieNotice } from "@/components/layout/CookieNotice";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MotionProvider } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
@@ -38,10 +36,7 @@ export default function RootLayout({
     <html lang="ru" className={cn("h-full antialiased", onest.variable, jetbrains.variable)}>
       <body className="flex min-h-full flex-col">
         <MotionProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CookieNotice />
+          <SiteChrome>{children}</SiteChrome>
         </MotionProvider>
       </body>
     </html>

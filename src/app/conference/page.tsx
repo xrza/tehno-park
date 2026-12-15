@@ -4,12 +4,16 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { Container } from "@/components/layout/Container";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { BookingCalendar, type BookableSpaceOption } from "@/components/sections/BookingCalendar";
 import { Contact } from "@/components/sections/Contact";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionHeader } from "@/components/sections/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/Photo";
 import { conference } from "@/data/conference";
+import { getSpaceBySlug, listPublicCalendarBookings } from "@/lib/repository";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Конференц-зал",
@@ -17,6 +21,23 @@ export const metadata: Metadata = {
 };
 
 export default function ConferencePage() {
+  const hall = getSpaceBySlug("konferents-zal");
+  const meetingRoom = getSpaceBySlug("peregovornaya");
+
+  const bookingOptions: BookableSpaceOption[] = [hall, meetingRoom]
+    .filter((s): s is NonNullable<typeof s> => Boolean(s && s.bookableMode !== "none"))
+    .map((s) => ({
+      slug: s.slug,
+      title: s.title,
+      price: s.price,
+      priceNote: s.priceNote,
+      totalUnits: s.totalUnits,
+      bookableMode: s.bookableMode,
+      bookings: listPublicCalendarBookings(s.slug),
+    }));
+
+  const hallPrice = hall?.price ?? conference.price;
+
   return (
     <>
       <PageHero
@@ -32,13 +53,13 @@ export default function ConferencePage() {
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
           <Button asChild size="xl" className="group">
-            <Link href="#form">
-              Забронировать
+            <Link href="#booking">
+              Выбрать дату и забронировать
               <ArrowRight data-icon="inline-end" className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </Button>
           <p className="font-mono text-steel">
-            {conference.area} · <span className="text-foreground">{conference.price}</span>
+            {conference.area} · <span className="text-foreground">{hallPrice}</span>
           </p>
         </div>
       </PageHero>
@@ -117,7 +138,7 @@ export default function ConferencePage() {
                 ))}
               </ul>
               <Button asChild size="xl" className="group mt-10">
-                <Link href="#form">
+                <Link href="#booking">
                   Забронировать переговорную
                   <ArrowRight data-icon="inline-end" className="transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
@@ -188,6 +209,15 @@ export default function ConferencePage() {
           </Stagger>
         </Container>
       </section>
+
+      {bookingOptions.length > 0 ? (
+        <BookingCalendar
+          eyebrow="Онлайн-расписание"
+          title="Календарь конференц-зала и переговорной"
+          description="Выберите площадку, дату и удобные часы. После отправки заявки менеджер свяжется с вами и подтвердит бронь."
+          options={bookingOptions}
+        />
+      ) : null}
 
       <Contact defaultTopic="conference" defaultMessage="Дата мероприятия, количество гостей, формат рассадки:" />
     </>

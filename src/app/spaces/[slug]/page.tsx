@@ -5,29 +5,32 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { Container } from "@/components/layout/Container";
 import { FadeUp } from "@/components/motion/Reveal";
+import { BookingCalendar } from "@/components/sections/BookingCalendar";
 import { Contact } from "@/components/sections/Contact";
 import { PageHero } from "@/components/sections/PageHero";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/Photo";
 import { SpaceCard } from "@/components/ui/SpaceCard";
-import { formatArea, getSpace, spaces, spaceTypes } from "@/data/spaces";
+import { formatArea, spaceTypes } from "@/data/spaces";
+import { getSpaceBySlug, listPublicCalendarBookings, listSpaces } from "@/lib/repository";
 
-export function generateStaticParams() {
-  return spaces.map((space) => ({ slug: space.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/spaces/[slug]">): Promise<Metadata> {
-  const space = getSpace((await params).slug);
+  const space = getSpaceBySlug((await params).slug);
   if (!space) return {};
   return { title: `${space.title} — ${formatArea(space.area)}`, description: space.description };
 }
 
 export default async function SpacePage({ params }: PageProps<"/spaces/[slug]">) {
-  const space = getSpace((await params).slug);
+  const space = getSpaceBySlug((await params).slug);
   if (!space) notFound();
 
   const type = spaceTypes[space.type];
-  const related = spaces.filter((item) => item.type === space.type && item.slug !== space.slug).slice(0, 3);
+  const related = listSpaces()
+    .filter((item) => item.type === space.type && item.slug !== space.slug)
+    .slice(0, 3);
+  const calendarBookings = space.bookableMode !== "none" ? listPublicCalendarBookings(space.slug) : [];
   const specs = [
     { label: "Площадь", value: formatArea(space.area) },
     { label: "Этаж", value: String(space.floor) },
@@ -92,15 +95,21 @@ export default async function SpacePage({ params }: PageProps<"/spaces/[slug]">)
                 ))}
               </ul>
               <Button asChild size="xl" className="group mt-8 w-full">
-                <Link href="#form">
-                  {space.available ? "Запросить условия" : "Встать в лист ожидания"}
+                <Link href={space.bookableMode !== "none" ? "#booking" : "#form"}>
+                  {space.bookableMode !== "none"
+                    ? "Выбрать дату в календаре"
+                    : space.available
+                      ? "Запросить условия"
+                      : "Встать в лист ожидания"}
                   <ArrowRight
                     data-icon="inline-end"
                     className="transition-transform duration-300 ease-soft group-hover:translate-x-1"
                   />
                 </Link>
               </Button>
-              <p className="mt-3 text-center text-xs text-steel">Ставка указана без НДС и коммунальных платежей</p>
+              <p className="mt-3 text-center text-xs text-steel">
+                {space.priceNote || "Ставка указана без НДС и коммунальных платежей"}
+              </p>
             </div>
           </FadeUp>
         </Container>
@@ -144,6 +153,25 @@ export default async function SpacePage({ params }: PageProps<"/spaces/[slug]">)
             </div>
           </Container>
         </section>
+      ) : null}
+
+      {space.bookableMode !== "none" ? (
+        <BookingCalendar
+          eyebrow={space.type === "hotel" ? "Бронирование номера" : "Календарь бронирования"}
+          title={space.type === "hotel" ? "Выберите даты проживания" : "Выберите дату и время"}
+          description="Актуальная занятость из расписания технопарка. Оставьте заявку — менеджер подтвердит бронь."
+          options={[
+            {
+              slug: space.slug,
+              title: space.title,
+              price: space.price,
+              priceNote: space.priceNote,
+              totalUnits: space.totalUnits,
+              bookableMode: space.bookableMode,
+              bookings: calendarBookings,
+            },
+          ]}
+        />
       ) : null}
 
       {related.length > 0 ? (

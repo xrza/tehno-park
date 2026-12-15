@@ -76,6 +76,9 @@ export function Footer() {
             <Link href="/cookies" className="transition-colors hover:text-brand">
               Cookie
             </Link>
+            <Link href="/admin" className="transition-colors hover:text-brand">
+              Кабинет
+            </Link>
           </span>
         </div>
       </Container>

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { Contact } from "@/components/sections/Contact";
 import { PageHero } from "@/components/sections/PageHero";
 import { SpacesCatalog } from "@/components/sections/SpacesCatalog";
+import { listSpaces } from "@/lib/repository";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Помещения",
@@ -11,6 +14,7 @@ export const metadata: Metadata = {
 
 export default async function SpacesPage({ searchParams }: PageProps<"/spaces">) {
   const { type, floor } = await searchParams;
+  const spaces = listSpaces();
 
   return (
     <>
@@ -26,6 +30,7 @@ export default async function SpacesPage({ searchParams }: PageProps<"/spaces">)
         crumbs={[{ label: "Помещения" }]}
       />
       <SpacesCatalog
+        spaces={spaces}
         initialType={typeof type === "string" ? type : undefined}
         initialFloor={typeof floor === "string" ? floor : undefined}
       />

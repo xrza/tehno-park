@@ -37,6 +37,7 @@ export function SpaceCard({ space }: { space: Space }) {
           <ArrowUpRight className="mt-1 size-5 shrink-0 text-steel transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
         </h3>
         <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-steel">{space.description}</p>
+        <p className="mt-4 font-mono text-sm text-brand">{space.price}</p>
         <dl className="mt-auto grid grid-cols-3 gap-4 border-t pt-5 font-mono text-sm">
           <div>
             <dt className="text-xs text-steel">Площадь</dt>
