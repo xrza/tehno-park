@@ -1,27 +1,25 @@
-import { CongressHallPreview } from "@/components/sections/CongressHallPreview";
+import { ConferencePreview } from "@/components/sections/ConferencePreview";
 import { Contact } from "@/components/sections/Contact";
-import { EventsPreview } from "@/components/sections/EventsPreview";
-import { FinalCta } from "@/components/sections/FinalCta";
+import { FloorPlan } from "@/components/sections/FloorPlan";
 import { Hero } from "@/components/sections/Hero";
-import { Infrastructure } from "@/components/sections/Infrastructure";
-import { Partners } from "@/components/sections/Partners";
-import { ResidentsPreview } from "@/components/sections/ResidentsPreview";
+import { NewsPreview } from "@/components/sections/NewsPreview";
+import { ServicesPreview } from "@/components/sections/ServicesPreview";
 import { SpacesPreview } from "@/components/sections/SpacesPreview";
 import { Stats } from "@/components/sections/Stats";
+
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <Stats />
-      <Infrastructure />
+      <FloorPlan />
       <SpacesPreview />
-      <ResidentsPreview />
-      <CongressHallPreview />
-      <EventsPreview />
-      <Partners />
-      <FinalCta />
-      <Contact />
+      <ServicesPreview />
+      <ConferencePreview />
+      <NewsPreview />
+      <Contact index="06" showMap />
     </>
   );
 }

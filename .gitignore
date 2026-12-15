@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# пример переменных окружения хранится в репозитории
+!.env.example
+
+# локальная база данных и загруженные файлы
+/data/

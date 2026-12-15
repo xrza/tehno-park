@@ -1,44 +1,83 @@
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { FadeUp, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/button";
+import { Photo } from "@/components/ui/Photo";
+import { site } from "@/data/site";
+import { Eyebrow } from "./SectionHeader";
+
+const directions = [
+  { label: "Офисы", note: "от 15 м²", href: "/spaces?type=office" },
+  { label: "Склады и производство", note: "от 300 м²", href: "/spaces?type=warehouse" },
+  { label: "Конференц-зал", note: "до 100 мест", href: "/conference" },
+];
 
 export function Hero() {
   return (
-    <section className="bg-warm-white">
-      <Container className="grid min-h-[calc(100vh-5rem)] gap-12 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-red">
-            Саратов · промышленная платформа
-          </p>
-          <h1 className="mt-6 max-w-4xl text-5xl font-semibold leading-[0.98] text-graphite sm:text-6xl lg:text-7xl">
-            УК ТЕХНОПАРК
-          </h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-muted-text">
-            Строгая инфраструктура для компаний, которым важны производственные
-            мощности, понятная эксплуатация и среда деловых связей.
-          </p>
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <Button href="#spaces">Подобрать площадку</Button>
-            <Button href="#infrastructure" variant="secondary">
-              Инфраструктура
-            </Button>
-          </div>
-        </div>
+    <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
+      <Photo src="/images/hero-facade.jpg" alt="Здание технопарка" priority className="absolute inset-0 -z-10" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-graphite-deep via-graphite-deep/70 to-graphite-deep/0" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-graphite-deep via-transparent to-graphite-deep/50" />
+      <div className="bg-blueprint absolute inset-0 -z-10" />
 
-        <div className="relative min-h-[420px] overflow-hidden bg-graphite">
-          <div className="absolute inset-x-0 top-0 h-px bg-brand-red" />
-          <div className="absolute inset-8 border border-warm-white/15" />
-          <div className="absolute bottom-8 left-8 right-8 grid gap-4 text-warm-white sm:grid-cols-2">
-            <div className="border-l-2 border-brand-red pl-5">
-              <p className="text-4xl font-semibold">24/7</p>
-              <p className="mt-2 text-sm leading-6 text-warm-white/65">доступ и эксплуатационная поддержка</p>
-            </div>
-            <div className="border-l-2 border-brand-red pl-5">
-              <p className="text-4xl font-semibold">B2B</p>
-              <p className="mt-2 text-sm leading-6 text-warm-white/65">среда для кооперации и роста</p>
-            </div>
-          </div>
-        </div>
+      <Container className="flex flex-1 flex-col justify-center pt-32 pb-12 md:pt-40">
+        <Stagger stagger={0.1}>
+          <StaggerItem>
+            <Eyebrow>Технопарк · {site.city}</Eyebrow>
+          </StaggerItem>
+          <StaggerItem>
+            <h1 className="type-display mt-8 max-w-[14ch] text-balance">
+              Пространство для <mark>работы</mark> и производства
+            </h1>
+          </StaggerItem>
+          <StaggerItem>
+            <p className="type-lead mt-8 max-w-xl text-pretty text-foreground/75">
+              Четыре этажа под одной крышей: офисы, склады и производственные площади, конференц-зал и номера для гостей. Плюс
+              круглосуточное видеонаблюдение, логистика и сервис — чтобы вы занимались бизнесом, а не зданием.
+            </p>
+          </StaggerItem>
+          <StaggerItem className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="xl" className="group">
+              <Link href="/spaces">
+                Подобрать помещение
+                <ArrowRight
+                  data-icon="inline-end"
+                  className="transition-transform duration-300 ease-soft group-hover:translate-x-1"
+                />
+              </Link>
+            </Button>
+            <Button asChild size="xl" variant="outline-inverse">
+              <Link href="/contacts#form">Записаться на просмотр</Link>
+            </Button>
+          </StaggerItem>
+        </Stagger>
       </Container>
+
+      <FadeUp delay={0.5}>
+        <Container className="pb-8 md:pb-12">
+          <ul className="grid gap-px overflow-hidden rounded-lg border border-line-strong bg-line-strong sm:grid-cols-3">
+            {directions.map((item, index) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="group flex h-full items-end justify-between gap-4 bg-graphite-deep/80 p-4 backdrop-blur-md transition-colors duration-300 hover:bg-brand md:p-6"
+                >
+                  <span>
+                    <span className="type-eyebrow text-steel group-hover:text-white/80">0{index + 1}</span>
+                    <span className="mt-3 block text-lg font-medium tracking-tight md:text-xl">{item.label}</span>
+                    <span className="mt-1 block font-mono text-sm text-steel group-hover:text-white/80">
+                      {item.note}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="size-5 shrink-0 text-steel transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </FadeUp>
     </section>
   );
 }

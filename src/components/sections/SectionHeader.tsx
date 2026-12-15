@@ -1,26 +1,33 @@
+import type { ReactNode } from "react";
+
+import { FadeUp } from "@/components/motion/Reveal";
+import { cn } from "@/lib/utils";
+
 type SectionHeaderProps = {
-  eyebrow?: string;
-  title: string;
+  index?: string;
+  eyebrow: string;
+  title: ReactNode;
   description?: string;
-  light?: boolean;
+  className?: string;
 };
 
-export function SectionHeader({ eyebrow, title, description, light = false }: SectionHeaderProps) {
+/** Шапка секции: номер + рубрика, крупный заголовок, короткий лид. Акцент в title — через <mark>. */
+export function SectionHeader({ index, eyebrow, title, description, className }: SectionHeaderProps) {
   return (
-    <div className="max-w-3xl">
-      {eyebrow ? (
-        <p className={light ? "text-sm font-semibold uppercase tracking-[0.18em] text-brand-gray" : "text-sm font-semibold uppercase tracking-[0.18em] text-brand-red"}>
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 className={light ? "mt-4 text-3xl font-semibold leading-tight text-warm-white md:text-5xl" : "mt-4 text-3xl font-semibold leading-tight text-graphite md:text-5xl"}>
-        {title}
-      </h2>
-      {description ? (
-        <p className={light ? "mt-5 text-base leading-7 text-warm-white/70 md:text-lg" : "mt-5 text-base leading-7 text-muted-text md:text-lg"}>
-          {description}
-        </p>
-      ) : null}
-    </div>
+    <FadeUp className={cn("max-w-3xl", className)}>
+      <Eyebrow index={index}>{eyebrow}</Eyebrow>
+      <h2 className="type-h2 mt-6 text-balance">{title}</h2>
+      {description ? <p className="type-lead mt-6 max-w-xl text-pretty text-steel">{description}</p> : null}
+    </FadeUp>
+  );
+}
+
+export function Eyebrow({ index, children }: { index?: string; children: ReactNode }) {
+  return (
+    <p className="type-eyebrow flex items-center gap-3 text-steel">
+      <span className="h-px w-8 bg-brand" aria-hidden="true" />
+      {index ? <span className="text-brand">{index}</span> : null}
+      <span>{children}</span>
+    </p>
   );
 }

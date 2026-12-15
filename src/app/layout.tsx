@@ -1,14 +1,30 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Onest } from "next/font/google";
 
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import { MotionProvider } from "@/components/motion/Reveal";
+import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
+const onest = Onest({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-onest",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
+});
+
 export const metadata: Metadata = {
-  title: "УК ТЕХНОПАРК | Промышленная платформа в Саратове",
+  title: {
+    default: "УК Технопарк — офисы, склады, производство и конференц-зал",
+    template: "%s | УК Технопарк",
+  },
   description:
-    "УК ТЕХНОПАРК в Саратове: производственные площади, инженерная инфраструктура, конгресс-холл и деловая среда для компаний.",
+    "Четырёхэтажный технопарк: аренда офисов, складов и производственных помещений, конференц-зал и сервисы для бизнеса.",
 };
 
 export default function RootLayout({
@@ -17,11 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className="h-full antialiased">
+    <html lang="ru" className={cn("h-full antialiased", onest.variable, jetbrains.variable)}>
       <body className="flex min-h-full flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <MotionProvider>
+          <SiteChrome>{children}</SiteChrome>
+        </MotionProvider>
       </body>
     </html>
   );
