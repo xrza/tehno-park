@@ -22,8 +22,7 @@ export const legal = {
   ogrn: "1266400003451",
   address: "г. Саратов, ул. Осипова, д. 1, корп. 2",
   email: "saratovtehnopark@gmail.com",
-  // Когда появится домен — заменить на него, например «tehnopark-saratov.ru»
-  domain: "УК Технопарк",
+  domain: "tehnopark-saratov.ru",
   updated: "27 октября 2026 г.",
 };
 

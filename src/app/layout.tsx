@@ -19,6 +19,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tehnopark-saratov.ru"),
   title: {
     default: "УК Технопарк — офисы, склады, производство и конференц-зал",
     template: "%s | УК Технопарк",
