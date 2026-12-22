@@ -711,6 +711,220 @@ export function deleteUser(id: number): void {
 }
 
 /* ============================================================================
+ * CHATS (бот → онлайн-консультант)
+ * ============================================================================ */
+
+export type ChatMode = "bot" | "human" | "closed";
+export type ChatSender = "visitor" | "bot" | "agent";
+
+export type ChatSessionRecord = {
+  id: string;
+  mode: ChatMode;
+  visitorName: string;
+  visitorPhone: string;
+  page: string;
+  unreadForAdmin: number;
+  assignedUserId: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ChatMessageRecord = {
+  id: number;
+  sessionId: string;
+  sender: ChatSender;
+  authorName: string;
+  body: string;
+  createdAt: string;
+};
+
+export type AdminChatSessionSummary = ChatSessionRecord & {
+  lastMessage: string;
+  lastSender: ChatSender | null;
+  messageCount: number;
+};
+
+function mapChatSessionRow(row: Record<string, unknown>): ChatSessionRecord {
+  return {
+    id: String(row.id),
+    mode: (row.mode as ChatMode) ?? "bot",
+    visitorName: String(row.visitor_name ?? ""),
+    visitorPhone: String(row.visitor_phone ?? ""),
+    page: String(row.page ?? ""),
+    unreadForAdmin: Number(row.unread_for_admin ?? 0),
+    assignedUserId: row.assigned_user_id != null ? Number(row.assigned_user_id) : null,
+    createdAt: String(row.created_at ?? ""),
+    updatedAt: String(row.updated_at ?? ""),
+  };
+}
+
+function mapChatMessageRow(row: Record<string, unknown>): ChatMessageRecord {
+  return {
+    id: Number(row.id),
+    sessionId: String(row.session_id),
+    sender: row.sender as ChatSender,
+    authorName: String(row.author_name ?? ""),
+    body: String(row.body ?? ""),
+    createdAt: String(row.created_at ?? ""),
+  };
+}
+
+export function getChatSession(sessionId: string): ChatSessionRecord | null {
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM chat_sessions WHERE id = ?").get(sessionId);
+  return row ? mapChatSessionRow(row) : null;
+}
+
+export function getOrCreateChatSession(sessionId: string, page = ""): ChatSessionRecord {
+  const existing = getChatSession(sessionId);
+  if (existing) {
+    if (page && !existing.page) {
+      const db = getDb();
+      db.prepare("UPDATE chat_sessions SET page = ? WHERE id = ?").run(page.slice(0, 200), sessionId);
+      return getChatSession(sessionId)!;
+    }
+    return existing;
+  }
+
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO chat_sessions (id, mode, page) VALUES (?, 'bot', ?)`,
+  ).run(sessionId, page.slice(0, 200));
+
+  db.prepare(
+    `INSERT INTO chat_messages (session_id, sender, author_name, body) VALUES (?, 'bot', 'Бот Технопарка', ?)`,
+  ).run(
+    sessionId,
+    "Здравствуйте! Я виртуальный помощник УК Технопарк. Подскажу по свободным офисам, складам, конференц-залу, номерам и контактам — или сразу позову живого менеджера.",
+  );
+
+  return getChatSession(sessionId)!;
+}
+
+export function listChatMessages(sessionId: string, afterId?: number): ChatMessageRecord[] {
+  const db = getDb();
+  const rows =
+    afterId && afterId > 0
+      ? db
+          .prepare("SELECT * FROM chat_messages WHERE session_id = ? AND id > ? ORDER BY id ASC")
+          .all(sessionId, afterId)
+      : db.prepare("SELECT * FROM chat_messages WHERE session_id = ? ORDER BY id ASC").all(sessionId);
+  return rows.map(mapChatMessageRow);
+}
+
+export function addChatMessage(input: {
+  sessionId: string;
+  sender: ChatSender;
+  authorName?: string;
+  body: string;
+}): ChatMessageRecord {
+  const db = getDb();
+  const session = getChatSession(input.sessionId);
+  const res = db
+    .prepare(
+      `INSERT INTO chat_messages (session_id, sender, author_name, body) VALUES (?, ?, ?, ?)`,
+    )
+    .run(input.sessionId, input.sender, input.authorName ?? "", input.body);
+
+  if (input.sender === "visitor" && session?.mode === "human") {
+    db.prepare(
+      `UPDATE chat_sessions SET unread_for_admin = unread_for_admin + 1, updated_at = datetime('now') WHERE id = ?`,
+    ).run(input.sessionId);
+  } else {
+    db.prepare(`UPDATE chat_sessions SET updated_at = datetime('now') WHERE id = ?`).run(input.sessionId);
+  }
+
+  const row = db.prepare("SELECT * FROM chat_messages WHERE id = ?").get(res.lastInsertRowid);
+  return mapChatMessageRow(row!);
+}
+
+export function escalateChatToHuman(input: {
+  sessionId: string;
+  visitorName: string;
+  visitorPhone: string;
+  page?: string;
+}): ChatSessionRecord {
+  const db = getDb();
+  const existing = getOrCreateChatSession(input.sessionId, input.page);
+
+  db.prepare(
+    `
+    UPDATE chat_sessions SET
+      mode = 'human',
+      visitor_name = ?,
+      visitor_phone = ?,
+      page = CASE WHEN ? != '' THEN ? ELSE page END,
+      unread_for_admin = unread_for_admin + 1,
+      updated_at = datetime('now')
+    WHERE id = ?
+  `,
+  ).run(
+    input.visitorName.slice(0, 120),
+    input.visitorPhone.slice(0, 40),
+    (input.page ?? "").slice(0, 200),
+    (input.page ?? "").slice(0, 200),
+    existing.id,
+  );
+
+  db.prepare(
+    `INSERT INTO chat_messages (session_id, sender, author_name, body) VALUES (?, 'bot', 'Бот Технопарка', ?)`,
+  ).run(
+    existing.id,
+    `Передал диалог менеджеру, ${input.visitorName}. Напишите ваш вопрос прямо здесь — консультант ответит в этом чате или перезвонит на ${input.visitorPhone}.`,
+  );
+
+  return getChatSession(existing.id)!;
+}
+
+export function listAdminChatSessions(): AdminChatSessionSummary[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `
+      SELECT
+        s.*,
+        (SELECT COUNT(*) FROM chat_messages m WHERE m.session_id = s.id) AS message_count,
+        (SELECT COUNT(*) FROM chat_messages m WHERE m.session_id = s.id AND m.sender = 'visitor') AS visitor_count,
+        (SELECT m.body FROM chat_messages m WHERE m.session_id = s.id ORDER BY m.id DESC LIMIT 1) AS last_message,
+        (SELECT m.sender FROM chat_messages m WHERE m.session_id = s.id ORDER BY m.id DESC LIMIT 1) AS last_sender
+      FROM chat_sessions s
+      WHERE s.mode != 'bot' OR (SELECT COUNT(*) FROM chat_messages m WHERE m.session_id = s.id AND m.sender = 'visitor') > 0
+      ORDER BY s.unread_for_admin DESC, s.updated_at DESC
+    `,
+    )
+    .all();
+
+  return rows.map((row) => ({
+    ...mapChatSessionRow(row),
+    lastMessage: String(row.last_message ?? ""),
+    lastSender: (row.last_sender as ChatSender) ?? null,
+    messageCount: Number(row.message_count ?? 0),
+  }));
+}
+
+export function markChatReadByAdmin(sessionId: string): void {
+  const db = getDb();
+  db.prepare("UPDATE chat_sessions SET unread_for_admin = 0 WHERE id = ?").run(sessionId);
+}
+
+export function updateChatMode(sessionId: string, mode: ChatMode, assignedUserId?: number | null): ChatSessionRecord | null {
+  const db = getDb();
+  if (assignedUserId !== undefined) {
+    db.prepare(
+      "UPDATE chat_sessions SET mode = ?, assigned_user_id = ?, updated_at = datetime('now') WHERE id = ?",
+    ).run(mode, assignedUserId, sessionId);
+  } else {
+    db.prepare("UPDATE chat_sessions SET mode = ?, updated_at = datetime('now') WHERE id = ?").run(mode, sessionId);
+  }
+  return getChatSession(sessionId);
+}
+
+export function deleteChatSession(sessionId: string): void {
+  const db = getDb();
+  db.prepare("DELETE FROM chat_sessions WHERE id = ?").run(sessionId);
+}
+
+/* ============================================================================
  * DASHBOARD SUMMARY
  * ============================================================================ */
 
@@ -731,6 +945,12 @@ export function getDashboardSummary() {
   const publishedNews = Number((db.prepare("SELECT COUNT(*) as c FROM news WHERE published = 1").get() as { c: number }).c);
   const draftNews = Number((db.prepare("SELECT COUNT(*) as c FROM news WHERE published = 0").get() as { c: number }).c);
   const usersCount = Number((db.prepare("SELECT COUNT(*) as c FROM users WHERE active = 1").get() as { c: number }).c);
+  const unreadChats = Number(
+    (db.prepare("SELECT COUNT(*) as c FROM chat_sessions WHERE mode = 'human' AND unread_for_admin > 0").get() as { c: number }).c,
+  );
+  const activeChats = Number(
+    (db.prepare("SELECT COUNT(*) as c FROM chat_sessions WHERE mode = 'human'").get() as { c: number }).c,
+  );
 
   return {
     newLeads,
@@ -742,5 +962,7 @@ export function getDashboardSummary() {
     publishedNews,
     draftNews,
     usersCount,
+    unreadChats,
+    activeChats,
   };
 }

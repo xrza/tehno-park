@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Newspaper,
   Users,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS: { section: AdminSection; label: string; href: string; icon: typeof LayoutDashboard }[] = [
   { section: "dashboard", label: "Обзор", href: "/admin", icon: LayoutDashboard },
+  { section: "chats", label: "Чат с клиентами", href: "/admin/chats", icon: MessageSquare },
   { section: "calendar", label: "Календарь и брони", href: "/admin/calendar", icon: CalendarDays },
   { section: "leads", label: "Заявки с сайта", href: "/admin/leads", icon: Inbox },
   { section: "spaces", label: "Помещения и тарифы", href: "/admin/spaces", icon: Building2 },
@@ -37,7 +39,7 @@ export function AdminShell({
   children,
 }: {
   user: AuthUser;
-  badges?: { pendingBookings?: number; newLeads?: number };
+  badges?: { pendingBookings?: number; newLeads?: number; unreadChats?: number };
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -46,6 +48,7 @@ export function AdminShell({
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
   const badgeFor = (section: AdminSection) => {
+    if (section === "chats" && badges?.unreadChats) return badges.unreadChats;
     if (section === "calendar" && badges?.pendingBookings) return badges.pendingBookings;
     if (section === "leads" && badges?.newLeads) return badges.newLeads;
     return 0;

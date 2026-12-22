@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Phone } from "lucide-react";
+import { ArrowUpRight, LogIn, Menu, Phone } from "lucide-react";
 
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,12 @@ export function Header() {
             <Phone className="size-4 text-brand" />
             {site.phone}
           </a>
+          <Button asChild variant="outline" size="lg" className="hidden sm:inline-flex">
+            <Link href="/login">
+              <LogIn data-icon="inline-start" className="size-4 text-steel" />
+              Войти
+            </Link>
+          </Button>
           <Button asChild size="lg" className="hidden sm:inline-flex">
             <Link href="/contacts#form">
               Оставить заявку
@@ -100,6 +106,14 @@ export function Header() {
                   {site.phone}
                 </a>
                 <SocialLinks />
+                <SheetClose asChild>
+                  <Button asChild size="xl" variant="outline" className="w-full">
+                    <Link href="/login">
+                      <LogIn data-icon="inline-start" className="size-4" />
+                      Войти в кабинет
+                    </Link>
+                  </Button>
+                </SheetClose>
                 <SheetClose asChild>
                   <Button asChild size="xl" className="w-full">
                     <Link href="/contacts#form">

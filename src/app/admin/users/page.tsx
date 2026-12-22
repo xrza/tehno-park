@@ -18,7 +18,7 @@ export default async function AdminUsersPage() {
   const summary = getDashboardSummary();
 
   return (
-    <AdminShell user={user} badges={{ pendingBookings: summary.pendingBookings, newLeads: summary.newLeads }}>
+    <AdminShell user={user} badges={{ pendingBookings: summary.pendingBookings, newLeads: summary.newLeads, unreadChats: summary.unreadChats }}>
       <div className="border-b pb-6">
         <p className="type-eyebrow text-brand">Доступ</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Сотрудники и роли</h1>

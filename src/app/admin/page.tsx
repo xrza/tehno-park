@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarDays, Inbox, Newspaper, Users } from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, Inbox, MessageSquare, Newspaper, Users } from "lucide-react";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { requireUser } from "@/lib/auth";
@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
   return (
     <AdminShell
       user={user}
-      badges={{ pendingBookings: summary.pendingBookings, newLeads: summary.newLeads }}
+      badges={{ pendingBookings: summary.pendingBookings, newLeads: summary.newLeads, unreadChats: summary.unreadChats }}
     >
       <div className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end">
         <div>
@@ -36,6 +36,22 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {canAccess(user.role, "chats") ? (
+          <Link
+            href="/admin/chats"
+            className="group rounded-lg border bg-graphite p-5 transition-colors hover:border-brand/60"
+          >
+            <div className="flex items-center justify-between text-steel">
+              <span className="type-eyebrow">Онлайн-чат</span>
+              <MessageSquare className="size-4 text-brand" />
+            </div>
+            <p className="mt-4 font-mono text-3xl font-semibold">{summary.unreadChats}</p>
+            <p className="mt-1 text-sm text-steel">
+              непрочитанных · активных {summary.activeChats}
+            </p>
+          </Link>
+        ) : null}
+
         {canAccess(user.role, "calendar") ? (
           <Link
             href="/admin/calendar"

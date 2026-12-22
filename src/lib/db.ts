@@ -135,6 +135,29 @@ function initSchema(db: DatabaseSync) {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS chat_sessions (
+      id TEXT PRIMARY KEY,
+      mode TEXT NOT NULL DEFAULT 'bot' CHECK (mode IN ('bot', 'human', 'closed')),
+      visitor_name TEXT NOT NULL DEFAULT '',
+      visitor_phone TEXT NOT NULL DEFAULT '',
+      page TEXT NOT NULL DEFAULT '',
+      unread_for_admin INTEGER NOT NULL DEFAULT 0,
+      assigned_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_chat_sessions_updated ON chat_sessions(updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id TEXT NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+      sender TEXT NOT NULL CHECK (sender IN ('visitor', 'bot', 'agent')),
+      author_name TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, id ASC);
   `);
 }
 

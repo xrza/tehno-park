@@ -1,6 +1,6 @@
 export type UserRole = "admin" | "manager" | "editor";
 
-export type AdminSection = "dashboard" | "leads" | "calendar" | "spaces" | "news" | "users";
+export type AdminSection = "dashboard" | "leads" | "chats" | "calendar" | "spaces" | "news" | "users";
 
 export const ROLE_META: Record<
   UserRole,
@@ -8,13 +8,13 @@ export const ROLE_META: Record<
 > = {
   admin: {
     label: "Администратор",
-    description: "Полный доступ: заявки, календарь, тарифы, новости и сотрудники",
-    sections: ["dashboard", "leads", "calendar", "spaces", "news", "users"],
+    description: "Полный доступ: заявки, чат, календарь, тарифы, новости и сотрудники",
+    sections: ["dashboard", "leads", "chats", "calendar", "spaces", "news", "users"],
   },
   manager: {
     label: "Менеджер",
-    description: "Заявки с сайта, тарифы и статусы помещений, календарь бронирований",
-    sections: ["dashboard", "leads", "calendar", "spaces"],
+    description: "Заявки с сайта, онлайн-чат, тарифы и статусы помещений, календарь бронирований",
+    sections: ["dashboard", "leads", "chats", "calendar", "spaces"],
   },
   editor: {
     label: "Редактор новостей",
